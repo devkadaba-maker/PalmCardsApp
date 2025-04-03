@@ -30,31 +30,85 @@ export async function parseFile(file: File): Promise<string> {
 
 // Split text content into card chunks
 export function splitContentIntoCards(content: string, maxCards: number = 8): string[] {
-  if (!content) return Array(maxCards).fill('');
+  if (!content || !content.trim()) {
+    return Array(maxCards).fill('');
+  }
+
+  // Normalize line breaks
+  const normalizedText = content
+    .replace(/\r\n/g, '\n')
+    .replace(/\r/g, '\n')
+    .replace(/\n{3,}/g, '\n\n');
+
+  // First, identify paragraphs while preserving their structure
+  const paragraphs = normalizedText.split(/\n\s*\n/).filter(p => p.trim());
   
-  // Try to split by paragraphs first
-  let chunks = content.split(/\n\s*\n/);
+  // Then break paragraphs into sentences while tracking paragraph boundaries
+  const allSentences: string[] = [];
+  const paragraphBreaks: number[] = []; // Indexes where paragraphs end
   
-  // If we have too few paragraphs, split by newlines
-  if (chunks.length < maxCards) {
-    chunks = content.split(/\n+/);
+  paragraphs.forEach(paragraph => {
+    // Split the paragraph into sentences
+    const sentences = paragraph
+      .replace(/([.!?])\s+/g, '$1|||')
+      .split('|||')
+      .filter(s => s.trim());
+    
+    // Mark paragraph boundaries
+    if (sentences.length > 0) {
+      if (allSentences.length > 0) {
+        paragraphBreaks.push(allSentences.length);
+      }
+      allSentences.push(...sentences);
+    }
+  });
+  
+  // If no proper sentences are found, fall back to the original content
+  if (allSentences.length === 0) {
+    allSentences.push(normalizedText);
   }
   
-  // If we still have too few chunks, we might need to split sentences
-  if (chunks.length < maxCards) {
-    const sentences = content.split(/[.!?]+\s+/);
-    if (sentences.length > chunks.length) {
-      chunks = sentences;
+  // Prepare the result array
+  const result: string[] = [];
+  
+  if (allSentences.length <= maxCards) {
+    // If we have fewer sentences than cards, distribute one per card
+    result.push(...allSentences);
+    
+    // Fill remaining cards with empty content
+    while (result.length < maxCards) {
+      result.push('');
+    }
+  } else {
+    // We have more sentences than cards, distribute evenly
+    const sentencesPerCard = Math.ceil(allSentences.length / maxCards);
+    
+    for (let i = 0; i < maxCards; i++) {
+      const startIdx = i * sentencesPerCard;
+      const endIdx = Math.min(startIdx + sentencesPerCard, allSentences.length);
+      
+      if (startIdx < allSentences.length) {
+        let cardContent = '';
+        
+        // Combine sentences for this card
+        for (let j = startIdx; j < endIdx; j++) {
+          // Check if we need to add a paragraph break
+          if (paragraphBreaks.includes(j) && cardContent) {
+            cardContent += '\n\n';
+          } else if (j > startIdx && cardContent) {
+            // Add space between sentences in the same paragraph
+            cardContent += ' ';
+          }
+          
+          cardContent += allSentences[j];
+        }
+        
+        result.push(cardContent);
+      } else {
+        result.push('');
+      }
     }
   }
-  
-  // Trim and take only the first maxCards chunks
-  const result = chunks.map(chunk => chunk.trim()).filter(chunk => chunk).slice(0, maxCards);
-  
-  // Pad the array if necessary
-  while (result.length < maxCards) {
-    result.push('');
-  }
-  
+
   return result;
 }

@@ -164,94 +164,56 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Handle empty content case
         result.push("");
       } else {
-        // Normalize the input text - collapse multiple newlines, handle different line break styles
-        const normalizedText = content
-          .replace(/\r\n/g, '\n')
+        // SIMPLER APPROACH: Split text into sentences
+        // This works better for evenly distributing content
+        const sentences = content
+          .replace(/\r\n/g, '\n') // Normalize line breaks
           .replace(/\r/g, '\n')
-          .replace(/\n{3,}/g, '\n\n');
+          .replace(/([.!?])\s+/g, '$1|||') // Mark sentence boundaries
+          .split('|||');
         
-        // Preserve paragraph boundaries by replacing double newlines with a marker
-        const paragraphMarker = '||PARAGRAPH||';
-        const textWithMarkers = normalizedText.replace(/\n\s*\n/g, paragraphMarker);
+        // Remove any empty sentences
+        const cleanSentences = sentences.filter(s => s.trim().length > 0);
         
-        // Calculate approximately how much text per card
-        const totalChars = textWithMarkers.length;
-        const charsPerCard = Math.ceil(totalChars / TARGET_CARD_COUNT);
-        
-        console.log(`Total characters: ${totalChars}, distributing ~${charsPerCard} chars per card`);
-        
-        let remainingText = textWithMarkers;
-        
-        // Simple even distribution - divide text into equal parts
-        while (remainingText.length > 0) {
-          let breakPoint = Math.min(remainingText.length, charsPerCard);
+        if (cleanSentences.length === 0) {
+          // If no sentences were found, just add the content as is
+          result.push(content);
+        } else if (cleanSentences.length <= TARGET_CARD_COUNT) {
+          // If we have fewer sentences than cards, put each sentence on its own card
+          result.push(...cleanSentences);
           
-          // Try not to break in the middle of a paragraph if possible
-          if (breakPoint < remainingText.length) {
-            const segment = remainingText.substring(0, breakPoint);
+          // Fill remaining cards with empty content
+          while (result.length < TARGET_CARD_COUNT) {
+            result.push("");
+          }
+        } else {
+          // We have more sentences than cards, need to distribute sentences evenly
+          const sentencesPerCard = Math.ceil(cleanSentences.length / TARGET_CARD_COUNT);
+          
+          // Group sentences into cards
+          for (let i = 0; i < TARGET_CARD_COUNT; i++) {
+            const startIdx = i * sentencesPerCard;
+            const endIdx = Math.min(startIdx + sentencesPerCard, cleanSentences.length);
             
-            // Check if we're in the middle of a paragraph
-            const paragraphMarkerPos = segment.lastIndexOf(paragraphMarker);
-            
-            // If we found a paragraph marker and it's reasonably positioned,
-            // break at the end of that paragraph
-            if (paragraphMarkerPos !== -1 && paragraphMarkerPos > charsPerCard * 0.7) {
-              breakPoint = paragraphMarkerPos + paragraphMarker.length;
+            if (startIdx < cleanSentences.length) {
+              const cardContent = cleanSentences.slice(startIdx, endIdx).join(' ');
+              result.push(cardContent);
             } else {
-              // No paragraph break, try to find a sentence break
-              const lookbackZone = remainingText.substring(
-                Math.max(0, breakPoint - 100), 
-                breakPoint
-              );
-              
-              const lastPeriod = lookbackZone.lastIndexOf('.');
-              const lastQuestion = lookbackZone.lastIndexOf('?');
-              const lastExclamation = lookbackZone.lastIndexOf('!');
-              
-              const sentenceEnd = Math.max(
-                lastPeriod, 
-                lastQuestion, 
-                lastExclamation
-              );
-              
-              // If we found a sentence end and it's reasonably positioned,
-              // break at the end of that sentence
-              if (sentenceEnd !== -1 && sentenceEnd > lookbackZone.length * 0.5) {
-                breakPoint = breakPoint - (lookbackZone.length - sentenceEnd - 1);
-              } else {
-                // No good sentence break, try to find a line break
-                const lastNewline = lookbackZone.lastIndexOf('\n');
-                if (lastNewline !== -1 && lastNewline > lookbackZone.length * 0.5) {
-                  breakPoint = breakPoint - (lookbackZone.length - lastNewline - 1);
-                } else {
-                  // As a last resort, try to break at a space
-                  const lastSpace = lookbackZone.lastIndexOf(' ');
-                  if (lastSpace !== -1 && lastSpace > lookbackZone.length * 0.7) {
-                    breakPoint = breakPoint - (lookbackZone.length - lastSpace - 1);
-                  }
-                }
-              }
+              // If we run out of sentences, add empty cards
+              result.push("");
             }
           }
-          
-          let chunk = remainingText.substring(0, breakPoint);
-          // Convert paragraph markers back to newlines
-          chunk = chunk.replace(new RegExp(paragraphMarker, 'g'), '\n\n');
-          
-          result.push(chunk.trim());
-          remainingText = remainingText.substring(breakPoint);
         }
       }
       
-      // Make sure we return the right number of cards
-      // Remove excess cards if we have too many
+      // Ensure we have exactly the right number of cards
       if (result.length > TARGET_CARD_COUNT) {
-        // Combine the last few cards if we have too many
+        // Combine last cards if we have too many
         const excess = result.splice(TARGET_CARD_COUNT - 1);
-        result[TARGET_CARD_COUNT - 1] += '\n\n' + excess.join('\n\n');
+        result[TARGET_CARD_COUNT - 1] += ' ' + excess.join(' ');
       }
       
-      // Fill with empty cards if we have too few
+      // Fill with empty cards if needed
       while (result.length < TARGET_CARD_COUNT) {
         result.push("");
       }
