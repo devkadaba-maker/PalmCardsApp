@@ -18,48 +18,25 @@ export const useCardGenerator = () => {
     
     setIsLoading(true);
     try {
-      const response = await apiRequest('POST', '/api/parse-document', { content: text });
+      const response = await apiRequest('POST', '/api/parse-document', { 
+        content: text,
+        layout: cardSettings.layout
+      });
       const data = await response.json();
       
       const cardsPerPage = cardSettings.layout === '2x4' ? 8 : 6;
-      const allLines = data.lines.filter((line: string) => line.trim());
+      // Our API now returns exactly the number of cards we need for the first page
+      const lines = data.lines || [];
       const newCards: Card[] = [];
       
-      // Create cards from all available content
-      allLines.forEach((line: string, index: number) => {
-        const pageId = Math.floor(index / cardsPerPage) + 1;
-        const positionInPage = (index % cardsPerPage) + 1;
-        
+      // Create cards for the current layout
+      for (let i = 0; i < cardsPerPage; i++) {
+        const content = i < lines.length ? lines[i] : '';
         newCards.push({
-          content: line,
-          position: positionInPage,
-          pageId: pageId,
+          content,
+          position: i + 1,
+          pageId: 1, // All cards are on first page with the new approach
         });
-      });
-      
-      // Fill the last page with empty cards if needed
-      const lastPageId = newCards.length > 0 ? newCards[newCards.length - 1].pageId : 1;
-      const cardsInLastPage = newCards.filter(card => card.pageId === lastPageId).length;
-      
-      if (cardsInLastPage < cardsPerPage) {
-        for (let i = cardsInLastPage; i < cardsPerPage; i++) {
-          newCards.push({
-            content: '',
-            position: i + 1,
-            pageId: lastPageId,
-          });
-        }
-      }
-
-      // Create at least one page if no content
-      if (newCards.length === 0) {
-        for (let i = 0; i < cardsPerPage; i++) {
-          newCards.push({
-            content: '',
-            position: i + 1,
-            pageId: 1,
-          });
-        }
       }
       
       setCards(newCards);
@@ -92,8 +69,23 @@ export const useCardGenerator = () => {
   }, []);
 
   const updateSettings = useCallback((settings: Partial<CardSettings>) => {
+    const oldLayout = cardSettings.layout;
+    const newLayout = settings.layout || oldLayout;
+    const layoutChanged = oldLayout !== newLayout;
+    
     setCardSettings(prev => ({ ...prev, ...settings }));
-  }, []);
+    
+    // If we have cards and the layout changed, regenerate cards to match new layout
+    if (layoutChanged && cards.length > 0) {
+      // Extract all card content
+      const allContent = cards.map(card => card.content).join('\n\n');
+      
+      // Re-generate cards with new layout if we have content
+      if (allContent.trim()) {
+        setTimeout(() => generateCardsFromText(allContent), 0);
+      }
+    }
+  }, [cardSettings.layout, cards, generateCardsFromText]);
 
   const nextPage = useCallback(() => {
     const cardsPerPage = cardSettings.layout === '2x4' ? 8 : 6;

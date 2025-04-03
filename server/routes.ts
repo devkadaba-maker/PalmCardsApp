@@ -140,7 +140,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // This is a simplified version for parsing text content
       // In a real implementation, this would handle different document types
       const contentSchema = z.object({
-        content: z.string()
+        content: z.string(),
+        layout: z.enum(['2x4', '2x3']).optional()
       });
       
       const validation = contentSchema.safeParse(req.body);
@@ -150,122 +151,108 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       console.log("Received text content for parsing:", req.body.content.substring(0, 50) + "...");
       
-      const content = validation.data.content;
+      const content = validation.data.content.trim();
       
-      // Characters per card - reduced from previous 500 to balance content per card
-      const CHARS_PER_CARD = 300;
+      // Determine card count based on layout
+      const layout = validation.data.layout || '2x4';
+      const TARGET_CARD_COUNT = layout === '2x4' ? 8 : 6;
       
-      // Break content into logical chunks (paragraphs)
-      const paragraphs = content.split(/\n\s*\n/).filter(p => p.trim());
-      console.log(`Found ${paragraphs.length} paragraphs in content`);
-      
-      // Initialize result
+      // Initialize result array
       const result: string[] = [];
       
-      // Case 1: We have multiple paragraphs - each can be its own card
-      // But we'll combine very small paragraphs
-      if (paragraphs.length > 0) {
-        let currentCardContent = '';
-        let currentCardLength = 0;
+      if (!content) {
+        // Handle empty content case
+        result.push("");
+      } else {
+        // Normalize the input text - collapse multiple newlines, handle different line break styles
+        const normalizedText = content
+          .replace(/\r\n/g, '\n')
+          .replace(/\r/g, '\n')
+          .replace(/\n{3,}/g, '\n\n');
         
-        for (const paragraph of paragraphs) {
-          // If this paragraph would make card too long, create a new card
-          if (currentCardLength + paragraph.length > CHARS_PER_CARD) {
-            if (currentCardContent) {
-              result.push(currentCardContent);
-              currentCardContent = paragraph;
-              currentCardLength = paragraph.length;
-            } else {
-              // If a single paragraph is longer than our limit, we'll split it later
-              result.push(paragraph);
-            }
-          } else {
-            // Add paragraph to current card with proper spacing
-            if (currentCardContent) {
-              currentCardContent += '\n\n' + paragraph;
-              currentCardLength += paragraph.length + 2; // +2 for the newlines
-            } else {
-              currentCardContent = paragraph;
-              currentCardLength = paragraph.length;
-            }
-          }
-        }
+        // Preserve paragraph boundaries by replacing double newlines with a marker
+        const paragraphMarker = '||PARAGRAPH||';
+        const textWithMarkers = normalizedText.replace(/\n\s*\n/g, paragraphMarker);
         
-        // Don't forget the last batch
-        if (currentCardContent && !result.includes(currentCardContent)) {
-          result.push(currentCardContent);
-        }
-      }
-      
-      // Case 2: No paragraphs but we have some content - try lines
-      if (result.length === 0 && content.trim()) {
-        const lines = content.split(/\n/).filter(line => line.trim());
-        console.log(`Found ${lines.length} lines in content`);
+        // Calculate approximately how much text per card
+        const totalChars = textWithMarkers.length;
+        const charsPerCard = Math.ceil(totalChars / TARGET_CARD_COUNT);
         
-        let currentCardContent = '';
-        let currentCardLength = 0;
+        console.log(`Total characters: ${totalChars}, distributing ~${charsPerCard} chars per card`);
         
-        for (const line of lines) {
-          if (currentCardLength + line.length > CHARS_PER_CARD) {
-            result.push(currentCardContent);
-            currentCardContent = line;
-            currentCardLength = line.length;
-          } else {
-            if (currentCardContent) {
-              currentCardContent += '\n' + line;
-              currentCardLength += line.length + 1; // +1 for the newline
-            } else {
-              currentCardContent = line;
-              currentCardLength = line.length;
-            }
-          }
-        }
+        let remainingText = textWithMarkers;
         
-        if (currentCardContent && !result.includes(currentCardContent)) {
-          result.push(currentCardContent);
-        }
-      }
-      
-      // Case 3: Still no results, we might have a huge blob of text - split by sentences
-      if (result.length === 0 && content.trim()) {
-        console.log("Splitting content by sentences");
-        const sentences = content.split(/[.!?]+\s+/).filter(s => s.trim());
-        
-        let currentCardContent = '';
-        let currentCardLength = 0;
-        
-        for (const sentence of sentences) {
-          const sentenceWithPeriod = sentence.trim() + '. ';
-          
-          if (currentCardLength + sentenceWithPeriod.length > CHARS_PER_CARD) {
-            result.push(currentCardContent);
-            currentCardContent = sentenceWithPeriod;
-            currentCardLength = sentenceWithPeriod.length;
-          } else {
-            currentCardContent += sentenceWithPeriod;
-            currentCardLength += sentenceWithPeriod.length;
-          }
-        }
-        
-        if (currentCardContent && !result.includes(currentCardContent)) {
-          result.push(currentCardContent);
-        }
-      }
-      
-      // Case 4: Still nothing? Just split by character count
-      if (result.length === 0 && content.trim()) {
-        console.log("Splitting content by character count");
-        let remainingText = content.trim();
-        
+        // Simple even distribution - divide text into equal parts
         while (remainingText.length > 0) {
-          const chunkSize = Math.min(remainingText.length, CHARS_PER_CARD);
-          result.push(remainingText.substring(0, chunkSize));
-          remainingText = remainingText.substring(chunkSize);
+          let breakPoint = Math.min(remainingText.length, charsPerCard);
+          
+          // Try not to break in the middle of a paragraph if possible
+          if (breakPoint < remainingText.length) {
+            const segment = remainingText.substring(0, breakPoint);
+            
+            // Check if we're in the middle of a paragraph
+            const paragraphMarkerPos = segment.lastIndexOf(paragraphMarker);
+            
+            // If we found a paragraph marker and it's reasonably positioned,
+            // break at the end of that paragraph
+            if (paragraphMarkerPos !== -1 && paragraphMarkerPos > charsPerCard * 0.7) {
+              breakPoint = paragraphMarkerPos + paragraphMarker.length;
+            } else {
+              // No paragraph break, try to find a sentence break
+              const lookbackZone = remainingText.substring(
+                Math.max(0, breakPoint - 100), 
+                breakPoint
+              );
+              
+              const lastPeriod = lookbackZone.lastIndexOf('.');
+              const lastQuestion = lookbackZone.lastIndexOf('?');
+              const lastExclamation = lookbackZone.lastIndexOf('!');
+              
+              const sentenceEnd = Math.max(
+                lastPeriod, 
+                lastQuestion, 
+                lastExclamation
+              );
+              
+              // If we found a sentence end and it's reasonably positioned,
+              // break at the end of that sentence
+              if (sentenceEnd !== -1 && sentenceEnd > lookbackZone.length * 0.5) {
+                breakPoint = breakPoint - (lookbackZone.length - sentenceEnd - 1);
+              } else {
+                // No good sentence break, try to find a line break
+                const lastNewline = lookbackZone.lastIndexOf('\n');
+                if (lastNewline !== -1 && lastNewline > lookbackZone.length * 0.5) {
+                  breakPoint = breakPoint - (lookbackZone.length - lastNewline - 1);
+                } else {
+                  // As a last resort, try to break at a space
+                  const lastSpace = lookbackZone.lastIndexOf(' ');
+                  if (lastSpace !== -1 && lastSpace > lookbackZone.length * 0.7) {
+                    breakPoint = breakPoint - (lookbackZone.length - lastSpace - 1);
+                  }
+                }
+              }
+            }
+          }
+          
+          let chunk = remainingText.substring(0, breakPoint);
+          // Convert paragraph markers back to newlines
+          chunk = chunk.replace(new RegExp(paragraphMarker, 'g'), '\n\n');
+          
+          result.push(chunk.trim());
+          remainingText = remainingText.substring(breakPoint);
         }
       }
       
-      // Make sure we return at least one item even if content was empty
-      if (result.length === 0) {
+      // Make sure we return the right number of cards
+      // Remove excess cards if we have too many
+      if (result.length > TARGET_CARD_COUNT) {
+        // Combine the last few cards if we have too many
+        const excess = result.splice(TARGET_CARD_COUNT - 1);
+        result[TARGET_CARD_COUNT - 1] += '\n\n' + excess.join('\n\n');
+      }
+      
+      // Fill with empty cards if we have too few
+      while (result.length < TARGET_CARD_COUNT) {
         result.push("");
       }
       
