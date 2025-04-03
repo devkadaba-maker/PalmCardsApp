@@ -108,7 +108,7 @@ const PrintableCards = forwardRef<HTMLDivElement, PrintableCardsProps>(
                   </div>
                   {settings.showNumbers && (
                     <div className="print-card-number">
-                      {cardIndex + 1}
+                      {card.position}
                     </div>
                   )}
                 </div>

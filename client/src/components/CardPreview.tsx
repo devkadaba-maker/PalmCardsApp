@@ -126,7 +126,7 @@ export default function CardPreview({
                     </div>
                     {settings.showNumbers && (
                       <div className="absolute bottom-[0.2cm] right-[0.3cm] text-sm text-gray-500">
-                        {index + 1}
+                        {card.position}
                       </div>
                     )}
                   </div>

@@ -33,8 +33,8 @@ export const useCardGenerator = () => {
       for (let i = 0; i < lines.length; i++) {
         // Calculate which page this card belongs to (0-indexed)
         const pageId = Math.floor(i / cardsPerPage) + 1;
-        // Calculate position within the page (1-indexed)
-        const position = (i % cardsPerPage) + 1;
+        // Use sequential position across all pages (1-indexed)
+        const position = i + 1;
         
         newCards.push({
           content: lines[i],
@@ -54,7 +54,7 @@ export const useCardGenerator = () => {
           for (let i = 0; i < emptyCardsNeeded; i++) {
             newCards.push({
               content: '',
-              position: cardsInLastPage + i + 1,
+              position: newCards.length + 1, // Continue sequential numbering
               pageId: lastPageId,
             });
           }
