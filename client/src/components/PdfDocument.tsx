@@ -1,0 +1,151 @@
+import { Document, Page, Text, View, StyleSheet, PDFViewer, PDFDownloadLink, Font } from '@react-pdf/renderer';
+import { Card, CardSettings } from '@/types';
+
+// Register fonts (using system fonts)
+Font.register({
+  family: 'Roboto',
+  fonts: [
+    { src: 'https://cdnjs.cloudflare.com/ajax/libs/ink/3.1.10/fonts/Roboto/roboto-regular-webfont.ttf', fontWeight: 'normal' },
+    { src: 'https://cdnjs.cloudflare.com/ajax/libs/ink/3.1.10/fonts/Roboto/roboto-bold-webfont.ttf', fontWeight: 'bold' },
+  ],
+});
+
+// Define styles
+const styles = StyleSheet.create({
+  page: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    padding: 20,
+    backgroundColor: '#ffffff',
+    fontFamily: 'Roboto',
+  },
+  layout2x4: {
+    width: '25%',
+    height: '25%',
+    padding: 5,
+  },
+  layout2x3: {
+    width: '33.33%',
+    height: '33.33%',
+    padding: 5,
+  },
+  card: {
+    border: '1pt solid #ccc',
+    padding: 8,
+    height: '100%',
+    display: 'flex',
+    flexDirection: 'column',
+    position: 'relative',
+  },
+  content: {
+    fontSize: 10,
+    lineHeight: 1.3,
+    flex: 1,
+  },
+  contentSm: {
+    fontSize: 9,
+    lineHeight: 1.3,
+    flex: 1,
+  },
+  contentLg: {
+    fontSize: 11,
+    lineHeight: 1.3,
+    flex: 1,
+  },
+  number: {
+    position: 'absolute',
+    top: 4,
+    right: 4,
+    fontSize: 8,
+    color: '#666',
+  },
+});
+
+interface PdfDocumentProps {
+  cards: Card[];
+  settings: CardSettings;
+}
+
+// Main PDF component
+export const PalmCardPdf = ({ cards, settings }: PdfDocumentProps) => {
+  // Calculate cards per page based on layout
+  const cardsPerPage = settings.layout === '2x4' ? 8 : 6;
+  
+  // Calculate number of pages needed
+  const totalPages = Math.ceil(cards.length / cardsPerPage);
+  const pages = Array.from({ length: totalPages }, (_, i) => i);
+  
+  // Get the card style based on layout
+  const cardStyle = settings.layout === '2x4' ? styles.layout2x4 : styles.layout2x3;
+  
+  // Get the content style based on font size
+  let contentStyle = styles.content;
+  if (settings.fontSize === 'text-xs') {
+    contentStyle = styles.contentSm;
+  } else if (settings.fontSize === 'text-base') {
+    contentStyle = styles.contentLg;
+  }
+  
+  return (
+    <Document>
+      {pages.map((pageNum) => (
+        <Page 
+          key={`page-${pageNum}`} 
+          size="A4" 
+          orientation="landscape" 
+          style={styles.page}
+        >
+          {cards
+            .slice(pageNum * cardsPerPage, (pageNum + 1) * cardsPerPage)
+            .map((card, index) => (
+              <View key={`card-${pageNum}-${index}`} style={cardStyle}>
+                <View style={styles.card}>
+                  <Text style={contentStyle}>
+                    {card.content}
+                  </Text>
+                  {settings.showNumbers && (
+                    <Text style={styles.number}>
+                      {pageNum * cardsPerPage + index + 1}
+                    </Text>
+                  )}
+                </View>
+              </View>
+            ))}
+        </Page>
+      ))}
+    </Document>
+  );
+};
+
+// Component for previewing the PDF
+export const PdfPreview = ({ cards, settings }: PdfDocumentProps) => {
+  if (cards.length === 0) {
+    return <div>No cards to display</div>;
+  }
+  
+  return (
+    <PDFViewer style={{ width: '100%', height: '70vh' }}>
+      <PalmCardPdf cards={cards} settings={settings} />
+    </PDFViewer>
+  );
+};
+
+// Component for downloading the PDF
+export const PdfDownload = ({ cards, settings }: PdfDocumentProps) => {
+  if (cards.length === 0) {
+    return <div>No cards to display</div>;
+  }
+  
+  return (
+    <PDFDownloadLink 
+      document={<PalmCardPdf cards={cards} settings={settings} />} 
+      fileName="palm-cards.pdf"
+      style={{
+        textDecoration: 'none',
+        color: 'inherit'
+      }}
+    >
+      {({ loading }) => loading ? 'Preparing PDF...' : 'Download PDF'}
+    </PDFDownloadLink>
+  );
+};
