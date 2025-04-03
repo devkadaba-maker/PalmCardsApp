@@ -20,13 +20,13 @@ const styles = StyleSheet.create({
     fontFamily: 'Roboto',
   },
   layout2x4: {
-    width: '25%',
-    height: '25%',
+    width: '50%',  // 2 columns in portrait (was 25% in landscape)
+    height: '25%', // 4 rows (unchanged)
     padding: 5,
   },
   layout2x3: {
-    width: '33.33%',
-    height: '33.33%',
+    width: '50%',  // 2 columns in portrait (was 33.33% in landscape)
+    height: '33.33%', // 3 rows (unchanged)
     padding: 5,
   },
   card: {
@@ -92,7 +92,7 @@ export const PalmCardPdf = ({ cards, settings }: PdfDocumentProps) => {
         <Page 
           key={`page-${pageNum}`} 
           size="A4" 
-          orientation="landscape" 
+          orientation="portrait" 
           style={styles.page}
         >
           {cards
