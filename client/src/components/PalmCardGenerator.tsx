@@ -8,6 +8,7 @@ import PrintableCards from './PrintableCards';
 
 export default function PalmCardGenerator() {
   const { 
+    cards: allCards,
     isLoading,
     isEditMode,
     cardSettings,
@@ -129,11 +130,11 @@ export default function PalmCardGenerator() {
         </div>
       </main>
 
-      {/* Hidden print component */}
+      {/* Hidden print component for all pages */}
       <div className="hidden">
         <PrintableCards
           ref={printRef}
-          cards={currentPageCards}
+          cards={allCards}
           settings={cardSettings}
         />
       </div>

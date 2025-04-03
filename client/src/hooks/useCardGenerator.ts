@@ -25,18 +25,51 @@ export const useCardGenerator = () => {
       const data = await response.json();
       
       const cardsPerPage = cardSettings.layout === '2x4' ? 8 : 6;
-      // Our API now returns exactly the number of cards we need for the first page
+      // Get all cards including those that will span multiple pages
       const lines = data.lines || [];
       const newCards: Card[] = [];
       
-      // Create cards for the current layout
-      for (let i = 0; i < cardsPerPage; i++) {
-        const content = i < lines.length ? lines[i] : '';
+      // Create card objects for all content
+      for (let i = 0; i < lines.length; i++) {
+        // Calculate which page this card belongs to (0-indexed)
+        const pageId = Math.floor(i / cardsPerPage) + 1;
+        // Calculate position within the page (1-indexed)
+        const position = (i % cardsPerPage) + 1;
+        
         newCards.push({
-          content,
-          position: i + 1,
-          pageId: 1, // All cards are on first page with the new approach
+          content: lines[i],
+          position,
+          pageId,
         });
+      }
+      
+      // Fill the last page with empty cards if needed
+      if (newCards.length > 0) {
+        const lastPageId = Math.ceil(newCards.length / cardsPerPage);
+        const cardsInLastPage = newCards.length % cardsPerPage || cardsPerPage;
+        
+        if (cardsInLastPage < cardsPerPage) {
+          const emptyCardsNeeded = cardsPerPage - cardsInLastPage;
+          
+          for (let i = 0; i < emptyCardsNeeded; i++) {
+            newCards.push({
+              content: '',
+              position: cardsInLastPage + i + 1,
+              pageId: lastPageId,
+            });
+          }
+        }
+      }
+      
+      // If no cards were generated, provide at least one page of empty cards
+      if (newCards.length === 0) {
+        for (let i = 0; i < cardsPerPage; i++) {
+          newCards.push({
+            content: '',
+            position: i + 1,
+            pageId: 1,
+          });
+        }
       }
       
       setCards(newCards);

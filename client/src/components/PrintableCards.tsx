@@ -18,22 +18,21 @@ const cardStyles = {
 };
 
 const PrintableCards = forwardRef<HTMLDivElement, PrintableCardsProps>(
-  ({ settings }, ref) => {
-    // Use the hook directly to get all cards
-    const { cards: allCards, cardSettings } = useCardGenerator();
+  ({ cards, settings }, ref) => {
     const [pageGroups, setPageGroups] = useState<Card[][]>([]);
     
     useEffect(() => {
-      if (!allCards.length) return;
+      if (!cards || cards.length === 0) return;
       
       // Group cards by pageId
       const groupedCards: Record<number, Card[]> = {};
       
-      allCards.forEach(card => {
-        if (!groupedCards[card.pageId]) {
-          groupedCards[card.pageId] = [];
+      cards.forEach(card => {
+        const pageId = card.pageId || 1; // Default to page 1 if not specified
+        if (!groupedCards[pageId]) {
+          groupedCards[pageId] = [];
         }
-        groupedCards[card.pageId].push(card);
+        groupedCards[pageId].push(card);
       });
       
       // Sort cards within each page by position
@@ -48,7 +47,7 @@ const PrintableCards = forwardRef<HTMLDivElement, PrintableCardsProps>(
         .map(pageId => groupedCards[pageId]);
       
       setPageGroups(sortedGroups);
-    }, [allCards]);
+    }, [cards]);
 
     return (
       <div ref={ref} className="print-pages">

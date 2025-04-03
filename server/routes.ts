@@ -155,7 +155,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Determine card count based on layout
       const layout = validation.data.layout || '2x4';
-      const TARGET_CARD_COUNT = layout === '2x4' ? 8 : 6;
+      const CARDS_PER_PAGE = layout === '2x4' ? 8 : 6;
+      
+      // Calculate the approximate characters per card based on layout
+      // This is an estimate of how much text fits comfortably on a card without scrolling
+      const CHARS_PER_CARD = layout === '2x4' ? 180 : 240;
       
       // Initialize result array
       const result: string[] = [];
@@ -164,63 +168,90 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Handle empty content case
         result.push("");
       } else {
-        // SIMPLER APPROACH: Split text into sentences
-        // This works better for evenly distributing content
-        const sentences = content
+        // STEP 1: Split content into paragraphs
+        const paragraphs = content
           .replace(/\r\n/g, '\n') // Normalize line breaks
           .replace(/\r/g, '\n')
-          .replace(/([.!?])\s+/g, '$1|||') // Mark sentence boundaries
-          .split('|||');
+          .split(/\n\s*\n/)
+          .filter(p => p.trim().length > 0);
         
-        // Remove any empty sentences
-        const cleanSentences = sentences.filter(s => s.trim().length > 0);
-        
-        if (cleanSentences.length === 0) {
-          // If no sentences were found, just add the content as is
-          result.push(content);
-        } else if (cleanSentences.length <= TARGET_CARD_COUNT) {
-          // If we have fewer sentences than cards, put each sentence on its own card
-          result.push(...cleanSentences);
-          
-          // Fill remaining cards with empty content
-          while (result.length < TARGET_CARD_COUNT) {
-            result.push("");
-          }
-        } else {
-          // We have more sentences than cards, need to distribute sentences evenly
-          const sentencesPerCard = Math.ceil(cleanSentences.length / TARGET_CARD_COUNT);
-          
-          // Group sentences into cards
-          for (let i = 0; i < TARGET_CARD_COUNT; i++) {
-            const startIdx = i * sentencesPerCard;
-            const endIdx = Math.min(startIdx + sentencesPerCard, cleanSentences.length);
-            
-            if (startIdx < cleanSentences.length) {
-              const cardContent = cleanSentences.slice(startIdx, endIdx).join(' ');
-              result.push(cardContent);
-            } else {
-              // If we run out of sentences, add empty cards
-              result.push("");
-            }
-          }
+        // STEP 2: Break paragraphs into sentences while preserving paragraph boundaries
+        interface TextChunk {
+          text: string;
+          isParagraphStart: boolean;
         }
-      }
-      
-      // Ensure we have exactly the right number of cards
-      if (result.length > TARGET_CARD_COUNT) {
-        // Combine last cards if we have too many
-        const excess = result.splice(TARGET_CARD_COUNT - 1);
-        result[TARGET_CARD_COUNT - 1] += ' ' + excess.join(' ');
-      }
-      
-      // Fill with empty cards if needed
-      while (result.length < TARGET_CARD_COUNT) {
-        result.push("");
+        
+        const chunks: TextChunk[] = [];
+        
+        paragraphs.forEach((paragraph, idx) => {
+          // Split paragraph into sentences
+          const sentences = paragraph
+            .replace(/([.!?])\s+/g, '$1|||')
+            .split('|||')
+            .filter(s => s.trim().length > 0);
+          
+          sentences.forEach((sentence, sentenceIdx) => {
+            chunks.push({
+              text: sentence.trim(),
+              isParagraphStart: sentenceIdx === 0 && idx > 0 // Mark start of new paragraphs (except first)
+            });
+          });
+        });
+        
+        // STEP 3: Create cards with appropriate amount of content
+        let currentCard = '';
+        let currentCardLength = 0;
+        
+        chunks.forEach((chunk, idx) => {
+          // Add paragraph break if needed
+          let textToAdd = chunk.text;
+          if (chunk.isParagraphStart && currentCard.length > 0) {
+            textToAdd = '\n\n' + textToAdd;
+            // Add 2 to account for the newlines
+            currentCardLength += 2;
+          } else if (idx > 0 && currentCard.length > 0) {
+            // Add space between sentences if not paragraph start
+            textToAdd = ' ' + textToAdd;
+            currentCardLength += 1;
+          }
+          
+          // Check if adding this chunk would exceed the card's capacity
+          const newLength = currentCardLength + textToAdd.length;
+          
+          if (newLength > CHARS_PER_CARD && currentCard.length > 0) {
+            // Current chunk won't fit, save card and start a new one
+            result.push(currentCard);
+            currentCard = chunk.text;
+            currentCardLength = chunk.text.length;
+          } else {
+            // Add to current card
+            currentCard += textToAdd;
+            currentCardLength = newLength;
+          }
+        });
+        
+        // Don't forget to add the last card if it has content
+        if (currentCard.length > 0) {
+          result.push(currentCard);
+        }
       }
       
       console.log(`Generated ${result.length} cards from content`);
       
-      return res.json({ lines: result });
+      // For the first page, ensure we have exactly CARDS_PER_PAGE cards
+      const firstPageCards = result.slice(0, CARDS_PER_PAGE);
+      
+      // Fill with empty cards if needed for the first page
+      while (firstPageCards.length < CARDS_PER_PAGE) {
+        firstPageCards.push("");
+      }
+      
+      // Include all cards, not just the first page
+      return res.json({ 
+        lines: result,
+        totalCards: result.length,
+        pagesRequired: Math.ceil(result.length / CARDS_PER_PAGE)
+      });
     } catch (error) {
       console.error("Error parsing document:", error);
       return res.status(500).json({ message: "Failed to parse document" });

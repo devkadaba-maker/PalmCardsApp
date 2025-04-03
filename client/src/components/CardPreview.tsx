@@ -107,14 +107,17 @@ export default function CardPreview({
                   >
                     <div
                       className={cn(
-                        "card-content flex-grow min-h-[200px] overflow-y-auto whitespace-pre-line",
+                        "card-content flex-grow min-h-[200px] overflow-hidden whitespace-pre-line",
                         settings.fontSize,
                         isEditMode && "hover:bg-blue-50"
                       )}
                       contentEditable={isEditMode}
                       suppressContentEditableWarning={true}
                       onBlur={(e) => onUpdateCard(index, e.currentTarget.textContent || '')}
-                      style={{ maxHeight: settings.layout === '2x4' ? '180px' : '240px' }}
+                      style={{ 
+                        height: settings.layout === '2x4' ? '180px' : '240px',
+                        maxHeight: settings.layout === '2x4' ? '180px' : '240px'
+                      }}
                     >
                       {card.content}
                     </div>
