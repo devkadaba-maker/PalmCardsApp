@@ -78,23 +78,15 @@ export default function PalmCardGenerator() {
         </div>
         
         {/* Preview Panel - Right Side */}
-        <div className="lg:w-2/3 flex-grow p-4 relative">
-          <CardPreview
-            cards={currentPageCards}
-            isEditMode={isEditMode}
-            onToggleEditMode={toggleEditMode}
-            onUpdateCard={updateCardContent}
-            settings={cardSettings}
-          />
-          
-          {/* Pagination Controls */}
+        <div className="lg:w-2/3 flex-grow p-4 relative flex flex-col">
+          {/* Pagination Controls - Moved to top */}
           {hasCards && totalPageCount > 1 && (
-            <div className="flex justify-center items-center mt-3 mb-4 space-x-4">
+            <div className="flex justify-center items-center mb-4 py-2 space-x-5 bg-gradient-to-r from-sky-50 to-teal-50 rounded-md border border-sky-100 shadow-sm">
               <Button 
                 variant="outline" 
                 onClick={previousPage} 
                 disabled={currentPageIndex === 0}
-                className="flex items-center border-sky-200 text-teal-600 hover:bg-sky-50 hover:text-teal-700"
+                className="flex items-center px-4 py-1.5 border-sky-200 text-teal-600 hover:bg-sky-50 hover:text-teal-700 shadow-sm font-medium"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-1">
                   <path d="m15 18-6-6 6-6"/>
@@ -102,7 +94,7 @@ export default function PalmCardGenerator() {
                 Previous
               </Button>
               
-              <span className="text-sm font-medium text-transparent bg-clip-text bg-gradient-to-r from-teal-600 to-cyan-600">
+              <span className="px-4 py-1.5 text-sm font-medium text-transparent bg-clip-text bg-gradient-to-r from-teal-600 to-cyan-600 border border-sky-200 rounded-md shadow-sm">
                 Page {currentPageIndex + 1} of {totalPageCount}
               </span>
               
@@ -110,7 +102,7 @@ export default function PalmCardGenerator() {
                 variant="outline" 
                 onClick={nextPage} 
                 disabled={currentPageIndex >= totalPageCount - 1}
-                className="flex items-center border-sky-200 text-teal-600 hover:bg-sky-50 hover:text-teal-700"
+                className="flex items-center px-4 py-1.5 border-sky-200 text-teal-600 hover:bg-sky-50 hover:text-teal-700 shadow-sm font-medium"
               >
                 Next
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="ml-1">
@@ -119,6 +111,14 @@ export default function PalmCardGenerator() {
               </Button>
             </div>
           )}
+          
+          <CardPreview
+            cards={currentPageCards}
+            isEditMode={isEditMode}
+            onToggleEditMode={toggleEditMode}
+            onUpdateCard={updateCardContent}
+            settings={cardSettings}
+          />
         </div>
       </main>
     </div>
