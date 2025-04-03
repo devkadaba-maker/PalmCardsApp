@@ -89,7 +89,7 @@ export default function PalmCardGenerator() {
           
           {/* Pagination Controls */}
           {hasCards && totalPageCount > 1 && (
-            <div className="flex justify-center items-center mt-5 space-x-4">
+            <div className="flex justify-center items-center mt-3 mb-4 space-x-4">
               <Button 
                 variant="outline" 
                 onClick={previousPage} 

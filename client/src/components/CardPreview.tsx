@@ -75,7 +75,7 @@ export default function CardPreview({
         </div>
         
         {/* Preview Area */}
-        <div className="flex-grow overflow-auto p-4 flex justify-center items-start">
+        <div className="flex-grow overflow-auto p-3 pt-2 flex justify-center items-start">
           {!hasCards ? (
             <div className="text-center py-16">
               <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mx-auto text-sky-200">
@@ -89,18 +89,18 @@ export default function CardPreview({
             <div id="cardPreviewContainer" className="mx-auto">
               {/* A4 Page Preview */}
               <div className={cn(
-                "bg-white shadow-lg mx-auto transform scale-[0.65] origin-top",
-                "grid grid-cols-2 gap-[0.2cm] w-[21cm] p-[1cm] box-border",
+                "bg-white shadow-lg mx-auto transform scale-[0.82] origin-top",
+                "grid grid-cols-2 gap-[0.2cm] w-[21cm] p-[0.8cm] box-border",
                 settings.layout === '2x4' ? "grid-rows-4 h-[29.7cm]" : "grid-rows-3 h-[29.7cm]"
               )}>
                 {cardsToRender.map((card, index) => (
                   <div
                     key={index}
-                    className="border border-sky-200 rounded-sm shadow-sm p-[0.3cm] pb-[0.5cm] relative flex flex-col bg-gradient-to-b from-white to-sky-50"
+                    className="border border-sky-200 rounded-sm shadow-sm p-[0.25cm] pb-[0.45cm] relative flex flex-col bg-gradient-to-b from-white to-sky-50"
                   >
                     <div
                       className={cn(
-                        "card-content flex-grow min-h-[200px] whitespace-pre-line",
+                        "card-content flex-grow whitespace-pre-line",
                         settings.fontSize,
                         isEditMode && "hover:bg-cyan-50"
                       )}
@@ -108,8 +108,8 @@ export default function CardPreview({
                       suppressContentEditableWarning={true}
                       onBlur={(e) => onUpdateCard(index, e.currentTarget.textContent || '')}
                       style={{ 
-                        height: settings.layout === '2x4' ? '190px' : '310px',
-                        maxHeight: settings.layout === '2x4' ? '190px' : '310px',
+                        height: settings.layout === '2x4' ? '170px' : '280px',
+                        maxHeight: settings.layout === '2x4' ? '170px' : '280px',
                         overflowY: 'hidden', // Changed from 'auto' to prevent scrolling
                         lineHeight: '1.4'    // Added to match PDF line height for consistency
                       }}
