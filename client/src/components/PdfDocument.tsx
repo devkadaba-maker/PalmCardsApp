@@ -54,7 +54,7 @@ const styles = StyleSheet.create({
   },
   number: {
     position: 'absolute',
-    top: 4,
+    bottom: 4,
     right: 4,
     fontSize: 8,
     color: '#666',
