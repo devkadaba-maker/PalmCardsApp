@@ -34,12 +34,12 @@ export default function PalmCardGenerator() {
   const hasCards = totalPageCount > 0;
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col bg-gradient-to-b from-sky-50 to-white">
       {/* Header */}
-      <header className="bg-white shadow-sm no-print">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
-          <h1 className="text-xl font-semibold text-gray-800 flex items-center">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2 text-primary">
+      <header className="bg-gradient-to-r from-sky-100 to-teal-50 shadow-sm no-print">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex justify-between items-center">
+          <h1 className="text-xl font-semibold text-transparent bg-clip-text bg-gradient-to-r from-teal-600 to-cyan-600 flex items-center">
+            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2 text-primary">
               <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
               <path d="M15 2H9a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V3a1 1 0 0 0-1-1Z" />
               <path d="M12 11h4" />
@@ -53,7 +53,7 @@ export default function PalmCardGenerator() {
             <Button 
               id="downloadPdfButton" 
               disabled={!hasCards}
-              className="flex items-center"
+              className="flex items-center bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600"
               asChild
             >
               <PdfDownload 
@@ -89,12 +89,12 @@ export default function PalmCardGenerator() {
           
           {/* Pagination Controls */}
           {hasCards && totalPageCount > 1 && (
-            <div className="flex justify-center items-center mt-4 space-x-4">
+            <div className="flex justify-center items-center mt-5 space-x-4">
               <Button 
                 variant="outline" 
                 onClick={previousPage} 
                 disabled={currentPageIndex === 0}
-                className="flex items-center"
+                className="flex items-center border-sky-200 text-teal-600 hover:bg-sky-50 hover:text-teal-700"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-1">
                   <path d="m15 18-6-6 6-6"/>
@@ -102,7 +102,7 @@ export default function PalmCardGenerator() {
                 Previous
               </Button>
               
-              <span className="text-sm text-gray-600">
+              <span className="text-sm font-medium text-transparent bg-clip-text bg-gradient-to-r from-teal-600 to-cyan-600">
                 Page {currentPageIndex + 1} of {totalPageCount}
               </span>
               
@@ -110,7 +110,7 @@ export default function PalmCardGenerator() {
                 variant="outline" 
                 onClick={nextPage} 
                 disabled={currentPageIndex >= totalPageCount - 1}
-                className="flex items-center"
+                className="flex items-center border-sky-200 text-teal-600 hover:bg-sky-50 hover:text-teal-700"
               >
                 Next
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="ml-1">

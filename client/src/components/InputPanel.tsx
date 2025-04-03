@@ -16,11 +16,11 @@ export default function InputPanel({
   onSettingsChange 
 }: InputPanelProps) {
   return (
-    <div className="bg-white border-r border-gray-200 p-4 no-print">
+    <div className="bg-gradient-to-b from-sky-50 to-white border-r border-sky-100 p-5 no-print">
       <div className="space-y-6">
         {/* Input Options */}
         <div>
-          <h2 className="text-lg font-medium text-gray-800 mb-3">Input Your Content</h2>
+          <h2 className="text-lg font-medium text-transparent bg-clip-text bg-gradient-to-r from-teal-600 to-cyan-600 mb-3">Input Your Content</h2>
           <div className="grid grid-cols-1 gap-4">
             <TextInputCard 
               onGenerateCards={onGenerateCards} 

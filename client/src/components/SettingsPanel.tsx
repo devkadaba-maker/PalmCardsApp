@@ -12,17 +12,17 @@ interface SettingsPanelProps {
 export default function SettingsPanel({ settings, onSettingsChange }: SettingsPanelProps) {
   return (
     <div className="space-y-4">
-      <h2 className="text-lg font-medium text-gray-800 mb-3">Card Settings</h2>
+      <h2 className="text-lg font-medium text-transparent bg-clip-text bg-gradient-to-r from-teal-600 to-cyan-600 mb-3">Card Settings</h2>
       
-      <Card className="border border-gray-200">
-        <CardContent className="p-4 space-y-4">
+      <Card className="border border-sky-100 shadow-md hover:border-primary transition-colors">
+        <CardContent className="p-5 space-y-5">
           <div>
             <Label htmlFor="fontSizeSelect" className="block text-sm font-medium text-gray-700 mb-1">Font Size</Label>
             <Select
               value={settings.fontSize}
               onValueChange={(value) => onSettingsChange({ fontSize: value as CardSettings['fontSize'] })}
             >
-              <SelectTrigger id="fontSizeSelect" className="w-full border border-gray-300 rounded-md">
+              <SelectTrigger id="fontSizeSelect" className="w-full border border-sky-200 rounded-md shadow-sm">
                 <SelectValue placeholder="Select font size" />
               </SelectTrigger>
               <SelectContent>
@@ -39,7 +39,7 @@ export default function SettingsPanel({ settings, onSettingsChange }: SettingsPa
               value={settings.layout}
               onValueChange={(value) => onSettingsChange({ layout: value as CardSettings['layout'] })}
             >
-              <SelectTrigger id="layoutSelect" className="w-full border border-gray-300 rounded-md">
+              <SelectTrigger id="layoutSelect" className="w-full border border-sky-200 rounded-md shadow-sm">
                 <SelectValue placeholder="Select layout" />
               </SelectTrigger>
               <SelectContent>
@@ -54,6 +54,7 @@ export default function SettingsPanel({ settings, onSettingsChange }: SettingsPa
               id="showNumbers" 
               checked={settings.showNumbers}
               onCheckedChange={(checked) => onSettingsChange({ showNumbers: checked === true })}
+              className="text-cyan-500 border-sky-200"
             />
             <Label htmlFor="showNumbers" className="block text-sm text-gray-700">Show card numbers</Label>
           </div>

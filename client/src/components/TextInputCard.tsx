@@ -18,14 +18,14 @@ export default function TextInputCard({ onGenerateCards, isLoading }: TextInputC
   };
 
   return (
-    <Card className="border border-gray-200 hover:border-primary transition-colors">
-      <CardContent className="p-4">
+    <Card className="border border-sky-100 shadow-md hover:border-primary transition-colors">
+      <CardContent className="p-5">
         <div className="flex justify-between items-start">
           <div>
-            <h3 className="font-medium text-gray-800">Paste Text</h3>
-            <p className="text-sm text-gray-500 mt-1">Type or paste your text directly</p>
+            <h3 className="font-medium text-transparent bg-clip-text bg-gradient-to-r from-teal-600 to-cyan-600">Paste Text</h3>
+            <p className="text-sm text-gray-600 mt-1">Type or paste your text directly</p>
           </div>
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-cyan-500">
             <path d="M14 3v4a1 1 0 0 0 1 1h4" />
             <path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2Z" />
             <path d="M9 9h1" />
@@ -36,7 +36,7 @@ export default function TextInputCard({ onGenerateCards, isLoading }: TextInputC
         <div className="mt-4">
           <Textarea
             id="textInput"
-            className="w-full border border-gray-300 rounded-md p-3 h-32 focus-visible:ring-primary resize-none"
+            className="w-full border border-sky-200 rounded-md p-3 h-36 focus-visible:ring-primary resize-none shadow-sm"
             placeholder="Enter or paste your text here..."
             value={text}
             onChange={(e) => setText(e.target.value)}
@@ -46,7 +46,7 @@ export default function TextInputCard({ onGenerateCards, isLoading }: TextInputC
           <Button 
             onClick={handleGenerate}
             disabled={!text.trim() || isLoading}
-            className="flex items-center"
+            className="flex items-center bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600"
           >
             {isLoading ? (
               <>

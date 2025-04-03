@@ -53,16 +53,18 @@ export default function CardPreview({
 
   return (
     <>
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 h-full flex flex-col">
+      <div className="bg-white rounded-lg shadow-md border border-sky-100 h-full flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="border-b border-gray-200 px-4 py-3 flex items-center no-print">
-          <h2 className="text-lg font-medium text-gray-800 mr-auto">Card Preview</h2>
+        <div className="bg-gradient-to-r from-sky-50 to-teal-50 border-b border-sky-100 px-5 py-4 flex items-center no-print">
+          <h2 className="text-lg font-medium text-transparent bg-clip-text bg-gradient-to-r from-teal-600 to-cyan-600 mr-auto">Card Preview</h2>
           <div className="flex space-x-2">
             <Button
               variant={isEditMode ? "default" : "outline"}
               size="sm"
               onClick={onToggleEditMode}
-              className={isEditMode ? "" : "bg-gray-100 text-gray-700"}
+              className={isEditMode 
+                ? "bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600" 
+                : "border-teal-200 text-teal-700 hover:bg-teal-50"}
             >
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-1">
                 <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3Z" />
@@ -76,12 +78,12 @@ export default function CardPreview({
         <div className="flex-grow overflow-auto p-4 flex justify-center items-start">
           {!hasCards ? (
             <div className="text-center py-16">
-              <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mx-auto text-gray-300">
+              <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mx-auto text-sky-200">
                 <circle cx="12" cy="12" r="10" />
                 <line x1="12" y1="16" x2="12" y2="12" />
                 <line x1="12" y1="8" x2="12.01" y2="8" />
               </svg>
-              <p className="text-gray-500 mt-2">Generate cards to see the preview</p>
+              <p className="text-sky-500 mt-2 font-medium">Generate cards to see the preview</p>
             </div>
           ) : (
             <div id="cardPreviewContainer" className="mx-auto">
@@ -94,13 +96,13 @@ export default function CardPreview({
                 {cardsToRender.map((card, index) => (
                   <div
                     key={index}
-                    className="border border-gray-300 p-[0.3cm] pb-[0.5cm] relative flex flex-col"
+                    className="border border-sky-200 rounded-sm shadow-sm p-[0.3cm] pb-[0.5cm] relative flex flex-col bg-gradient-to-b from-white to-sky-50"
                   >
                     <div
                       className={cn(
                         "card-content flex-grow min-h-[200px] whitespace-pre-line",
                         settings.fontSize,
-                        isEditMode && "hover:bg-blue-50"
+                        isEditMode && "hover:bg-cyan-50"
                       )}
                       contentEditable={isEditMode}
                       suppressContentEditableWarning={true}
