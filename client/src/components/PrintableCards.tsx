@@ -60,7 +60,7 @@ const PrintableCards = forwardRef<HTMLDivElement, PrintableCardsProps>(
             
             .print-container {
               width: 21cm;
-              height: ${settings.layout === '2x4' ? '29.7cm' : '21cm'};
+              height: 29.7cm; /* Always A4 portrait */
               page-break-after: always;
             }
             
@@ -70,7 +70,7 @@ const PrintableCards = forwardRef<HTMLDivElement, PrintableCardsProps>(
               grid-template-rows: ${settings.layout === '2x4' ? 'repeat(4, 1fr)' : 'repeat(3, 1fr)'};
               gap: 0.2cm;
               width: 21cm;
-              height: ${settings.layout === '2x4' ? '29.7cm' : '21cm'};
+              height: 29.7cm; /* Always A4 portrait */
               padding: 1cm;
               box-sizing: border-box;
             }

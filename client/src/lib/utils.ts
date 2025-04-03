@@ -73,7 +73,7 @@ export function splitContentIntoCards(content: string, maxCards: number = 8): st
   
   // Calculate an approximate target for characters per card based on layout
   // This has been increased to accommodate more text per card as requested
-  const CHARS_PER_CARD = 300;
+  const CHARS_PER_CARD = maxCards === 8 ? 300 : 400; // 300 for 2x4 layout, 400 for 2x3 layout
   
   if (allSentences.length <= maxCards) {
     // If we have fewer sentences than cards, distribute one per card

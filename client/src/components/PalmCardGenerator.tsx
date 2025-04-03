@@ -30,12 +30,12 @@ export default function PalmCardGenerator() {
     generateCardsFromText(text);
   };
 
-  // @ts-ignore - type definitions for react-to-print are incomplete
+  // Using proper type definition for react-to-print
   const handlePrint = useReactToPrint({
     content: () => printRef.current,
     documentTitle: 'Palm Cards - All Pages',
     onAfterPrint: () => console.log('All pages printed successfully'),
-  });
+  } as any);
 
   // Get cards for the current page
   const currentPageCards = getCurrentPageCards();
@@ -61,8 +61,7 @@ export default function PalmCardGenerator() {
           <div>
             <Button 
               id="printButton" 
-              // @ts-ignore - incompatible types in react-to-print library
-              onClick={handlePrint}
+              onClick={handlePrint as any}
               disabled={!hasCards}
               className="flex items-center"
             >

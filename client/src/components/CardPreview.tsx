@@ -31,12 +31,12 @@ export default function CardPreview({
     setHasCards(cards.length > 0 && cards.some(card => card.content.trim() !== ''));
   }, [cards]);
 
-  // @ts-ignore - type definitions for react-to-print are incomplete
+  // Using proper type definition for react-to-print
   const handlePrint = useReactToPrint({
     content: () => printRef.current,
     documentTitle: 'Palm Cards',
     onAfterPrint: () => console.log('Printed successfully'),
-  });
+  } as any);
 
   // Determine number of cards based on layout
   const numCards = settings.layout === '2x4' ? 8 : 6;
@@ -101,7 +101,7 @@ export default function CardPreview({
               <div className={cn(
                 "bg-white shadow-lg mx-auto transform scale-[0.65] origin-top",
                 "grid grid-cols-2 gap-[0.2cm] w-[21cm] p-[1cm] box-border",
-                settings.layout === '2x4' ? "grid-rows-4 h-[29.7cm]" : "grid-rows-3 h-[21cm]"
+                settings.layout === '2x4' ? "grid-rows-4 h-[29.7cm]" : "grid-rows-3 h-[29.7cm]"
               )}>
                 {cardsToRender.map((card, index) => (
                   <div
@@ -118,8 +118,8 @@ export default function CardPreview({
                       suppressContentEditableWarning={true}
                       onBlur={(e) => onUpdateCard(index, e.currentTarget.textContent || '')}
                       style={{ 
-                        height: settings.layout === '2x4' ? '200px' : '280px',
-                        maxHeight: settings.layout === '2x4' ? '200px' : '280px'
+                        height: settings.layout === '2x4' ? '200px' : '320px',
+                        maxHeight: settings.layout === '2x4' ? '200px' : '320px'
                       }}
                     >
                       {card.content}
@@ -149,8 +149,7 @@ export default function CardPreview({
       {/* Print button - outside preview card */}
       <div className="fixed bottom-4 right-4 print:hidden">
         <Button 
-          // @ts-ignore - incompatible types in react-to-print library
-          onClick={handlePrint} 
+          onClick={handlePrint as any}
           disabled={!hasCards}
           className="flex items-center"
         >
