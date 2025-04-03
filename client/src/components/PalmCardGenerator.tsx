@@ -1,10 +1,8 @@
-import { useState } from 'react';
 import { useCardGenerator } from '@/hooks/useCardGenerator';
 import InputPanel from './InputPanel';
 import CardPreview from './CardPreview';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { PdfDownload, PdfPreview } from './PdfDocument';
+import { PdfDownload } from './PdfDocument';
 
 export default function PalmCardGenerator() {
   const { 
@@ -23,17 +21,9 @@ export default function PalmCardGenerator() {
     totalPages,
   } = useCardGenerator();
 
-  const [isPrintPreviewOpen, setIsPrintPreviewOpen] = useState(false);
-
   const handleGenerateCards = (text: string) => {
     if (!text.trim()) return;
     generateCardsFromText(text);
-  };
-  
-  // Handle opening the PDF preview dialog
-  const handleOpenPdfPreview = () => {
-    if (allCards.length === 0) return;
-    setIsPrintPreviewOpen(true);
   };
 
 
@@ -61,18 +51,15 @@ export default function PalmCardGenerator() {
           </h1>
           <div>
             <Button 
-              id="generatePdfButton" 
-              onClick={handleOpenPdfPreview}
+              id="downloadPdfButton" 
               disabled={!hasCards}
               className="flex items-center"
+              asChild
             >
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2">
-                <path d="M14 3v4a1 1 0 0 0 1 1h4"></path>
-                <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z"></path>
-                <path d="M9 17h6"></path>
-                <path d="M9 13h6"></path>
-              </svg>
-              Generate PDF
+              <PdfDownload 
+                cards={allCards}
+                settings={cardSettings}
+              />
             </Button>
           </div>
         </div>
@@ -134,34 +121,6 @@ export default function PalmCardGenerator() {
           )}
         </div>
       </main>
-
-      {/* PDF Preview Dialog */}
-      <Dialog open={isPrintPreviewOpen} onOpenChange={setIsPrintPreviewOpen}>
-        <DialogContent className="max-w-[95vw] max-h-[90vh] h-auto w-auto overflow-auto" aria-describedby="pdf-preview-description">
-          <DialogHeader>
-            <DialogTitle>PDF Preview</DialogTitle>
-            <DialogDescription id="pdf-preview-description">
-              Preview your palm cards and download as PDF.
-            </DialogDescription>
-          </DialogHeader>
-          
-          <div className="pdf-preview-container mt-4">
-            <PdfPreview 
-              cards={allCards}
-              settings={cardSettings}
-            />
-          </div>
-          
-          <div className="flex justify-end mt-4">
-            <Button asChild className="flex items-center">
-              <PdfDownload 
-                cards={allCards}
-                settings={cardSettings}
-              />
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }
