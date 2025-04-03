@@ -11,6 +11,12 @@ interface PrintableCardsProps {
   };
 }
 
+const cardStyles = {
+  height: '350px',
+  overflow: 'hidden',
+  position: 'relative' as const
+};
+
 const PrintableCards = forwardRef<HTMLDivElement, PrintableCardsProps>(
   ({ settings }, ref) => {
     // Use the hook directly to get all cards

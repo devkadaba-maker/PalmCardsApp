@@ -107,7 +107,7 @@ export default function CardPreview({
                   >
                     <div
                       className={cn(
-                        "card-content flex-grow", 
+                        "card-content flex-grow min-h-[200px] overflow-y-auto", 
                         settings.fontSize,
                         isEditMode && "hover:bg-blue-50"
                       )}
