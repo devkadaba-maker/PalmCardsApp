@@ -148,9 +148,53 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Invalid content" });
       }
       
-      // Split the content into lines or paragraphs
+      // Split the content into meaningful chunks for cards
       const content = validation.data.content;
-      const lines = content.split(/\n+/);
+      
+      // First try to split by paragraphs (double newlines)
+      let lines = content.split(/\n\s*\n/).filter(line => line.trim());
+      
+      // If we have too few paragraphs, split by single newlines
+      if (lines.length <= 1) {
+        lines = content.split(/\n/).filter(line => line.trim());
+      }
+      
+      // If we still have very few items, try to split by sentences
+      if (lines.length <= 1) {
+        const sentenceRegex = /[.!?]+(?:\s+|$)/;
+        lines = content.split(sentenceRegex).filter(line => line.trim());
+      }
+      
+      // If everything else fails and we have a very long single chunk,
+      // split by character count to ensure it fits on cards
+      if (lines.length <= 1 && lines[0] && lines[0].length > 200) {
+        const chunks = [];
+        let currentLine = lines[0];
+        
+        while (currentLine.length > 0) {
+          // Find a reasonable breaking point (ideally at a space)
+          let breakPoint = 200;
+          if (currentLine.length > 200) {
+            // Try to find the last space before 200 characters
+            const lastSpace = currentLine.substring(0, 200).lastIndexOf(' ');
+            if (lastSpace > 150) { // Only use space if it's reasonably far in
+              breakPoint = lastSpace;
+            }
+          } else {
+            breakPoint = currentLine.length;
+          }
+          
+          chunks.push(currentLine.substring(0, breakPoint).trim());
+          currentLine = currentLine.substring(breakPoint).trim();
+        }
+        
+        lines = chunks;
+      }
+      
+      // Make sure we return an array even if there was no content
+      if (lines.length === 0) {
+        lines = [""];
+      }
       
       return res.json({ lines });
     } catch (error) {

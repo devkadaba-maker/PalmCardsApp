@@ -1,6 +1,6 @@
-import { forwardRef } from 'react';
+import { forwardRef, useEffect, useState } from 'react';
 import { Card } from '@/types';
-import { cn } from '@/lib/utils';
+import { useCardGenerator } from '@/hooks/useCardGenerator';
 
 interface PrintableCardsProps {
   cards: Card[];
@@ -12,9 +12,40 @@ interface PrintableCardsProps {
 }
 
 const PrintableCards = forwardRef<HTMLDivElement, PrintableCardsProps>(
-  ({ cards, settings }, ref) => {
+  ({ settings }, ref) => {
+    // Use the hook directly to get all cards
+    const { cards: allCards, cardSettings } = useCardGenerator();
+    const [pageGroups, setPageGroups] = useState<Card[][]>([]);
+    
+    useEffect(() => {
+      if (!allCards.length) return;
+      
+      // Group cards by pageId
+      const groupedCards: Record<number, Card[]> = {};
+      
+      allCards.forEach(card => {
+        if (!groupedCards[card.pageId]) {
+          groupedCards[card.pageId] = [];
+        }
+        groupedCards[card.pageId].push(card);
+      });
+      
+      // Sort cards within each page by position
+      Object.values(groupedCards).forEach(pageCards => {
+        pageCards.sort((a, b) => a.position - b.position);
+      });
+      
+      // Convert to array of card arrays for rendering
+      const sortedGroups = Object.keys(groupedCards)
+        .map(Number)
+        .sort((a, b) => a - b)
+        .map(pageId => groupedCards[pageId]);
+      
+      setPageGroups(sortedGroups);
+    }, [allCards]);
+
     return (
-      <div ref={ref} className="print-container">
+      <div ref={ref} className="print-pages">
         <style>
           {`
             @page {
@@ -60,20 +91,46 @@ const PrintableCards = forwardRef<HTMLDivElement, PrintableCardsProps>(
             .text-base { font-size: 1rem; line-height: 1.5rem; }
           `}
         </style>
-        <div className="print-grid">
-          {cards.map((card, index) => (
-            <div key={index} className="print-card">
-              <div className={`print-card-content flex-grow ${settings.fontSize}`}>
-                {card.content}
-              </div>
-              {settings.showNumbers && (
-                <div className="print-card-number">
-                  {index + 1}
+        
+        {/* Render all pages */}
+        {pageGroups.map((pageCards, pageIndex) => (
+          <div key={pageIndex} className="print-container">
+            <div className="print-grid">
+              {pageCards.map((card, cardIndex) => (
+                <div key={cardIndex} className="print-card">
+                  <div className={`print-card-content flex-grow ${settings.fontSize}`}>
+                    {card.content}
+                  </div>
+                  {settings.showNumbers && (
+                    <div className="print-card-number">
+                      {cardIndex + 1}
+                    </div>
+                  )}
                 </div>
-              )}
+              ))}
             </div>
-          ))}
-        </div>
+          </div>
+        ))}
+        
+        {/* Fallback empty page if no cards */}
+        {pageGroups.length === 0 && (
+          <div className="print-container">
+            <div className="print-grid">
+              {Array.from({ length: settings.layout === '2x4' ? 8 : 6 }).map((_, index) => (
+                <div key={index} className="print-card">
+                  <div className={`print-card-content flex-grow ${settings.fontSize}`}>
+                    {/* Empty card */}
+                  </div>
+                  {settings.showNumbers && (
+                    <div className="print-card-number">
+                      {index + 1}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     );
   }

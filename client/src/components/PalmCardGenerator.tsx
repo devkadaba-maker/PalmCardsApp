@@ -1,39 +1,42 @@
+import { useRef } from 'react';
 import { useCardGenerator } from '@/hooks/useCardGenerator';
 import { useReactToPrint } from 'react-to-print';
-import { useRef } from 'react';
 import InputPanel from './InputPanel';
 import CardPreview from './CardPreview';
 import { Button } from '@/components/ui/button';
-import { splitContentIntoCards } from '@/lib/utils';
+import PrintableCards from './PrintableCards';
 
 export default function PalmCardGenerator() {
   const { 
-    cards,
     isLoading,
     isEditMode,
     cardSettings,
+    currentPageIndex,
     generateCardsFromText,
     updateCardContent,
     toggleEditMode,
     updateSettings,
+    nextPage,
+    previousPage,
+    getCurrentPageCards,
+    totalPages,
   } = useCardGenerator();
 
   const printRef = useRef<HTMLDivElement>(null);
 
   const handleGenerateCards = (text: string) => {
     if (!text.trim()) return;
-    
-    const maxCards = cardSettings.layout === '2x4' ? 8 : 6;
-    const cardContents = splitContentIntoCards(text, maxCards);
-    
-    // Format the content to be processed by the API
-    const formattedText = cardContents.join('\n\n');
-    generateCardsFromText(formattedText);
+    generateCardsFromText(text);
   };
 
   const handlePrint = useReactToPrint({
     content: () => printRef.current,
   });
+
+  // Get cards for the current page
+  const currentPageCards = getCurrentPageCards();
+  const totalPageCount = totalPages();
+  const hasCards = totalPageCount > 0;
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -55,7 +58,7 @@ export default function PalmCardGenerator() {
             <Button 
               id="printButton" 
               onClick={handlePrint}
-              disabled={cards.length === 0}
+              disabled={!hasCards}
               className="flex items-center"
             >
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2">
@@ -84,14 +87,56 @@ export default function PalmCardGenerator() {
         {/* Preview Panel - Right Side */}
         <div className="lg:w-2/3 flex-grow p-4 relative">
           <CardPreview
-            cards={cards}
+            cards={currentPageCards}
             isEditMode={isEditMode}
             onToggleEditMode={toggleEditMode}
             onUpdateCard={updateCardContent}
             settings={cardSettings}
           />
+          
+          {/* Pagination Controls */}
+          {hasCards && totalPageCount > 1 && (
+            <div className="flex justify-center items-center mt-4 space-x-4">
+              <Button 
+                variant="outline" 
+                onClick={previousPage} 
+                disabled={currentPageIndex === 0}
+                className="flex items-center"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-1">
+                  <path d="m15 18-6-6 6-6"/>
+                </svg>
+                Previous
+              </Button>
+              
+              <span className="text-sm text-gray-600">
+                Page {currentPageIndex + 1} of {totalPageCount}
+              </span>
+              
+              <Button 
+                variant="outline" 
+                onClick={nextPage} 
+                disabled={currentPageIndex >= totalPageCount - 1}
+                className="flex items-center"
+              >
+                Next
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="ml-1">
+                  <path d="m9 18 6-6-6-6"/>
+                </svg>
+              </Button>
+            </div>
+          )}
         </div>
       </main>
+
+      {/* Hidden print component */}
+      <div className="hidden">
+        <PrintableCards
+          ref={printRef}
+          cards={currentPageCards}
+          settings={cardSettings}
+        />
+      </div>
     </div>
   );
 }
