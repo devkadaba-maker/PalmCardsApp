@@ -54,7 +54,7 @@ export default function CardPreview({
   return (
     <>
       <div className="bg-white rounded-lg shadow-sm border border-gray-200 h-full flex flex-col">
-        {/* Tabs */}
+        {/* Header */}
         <div className="border-b border-gray-200 px-4 py-3 flex items-center no-print">
           <h2 className="text-lg font-medium text-gray-800 mr-auto">Card Preview</h2>
           <div className="flex space-x-2">
@@ -67,19 +67,7 @@ export default function CardPreview({
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-1">
                 <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3Z" />
               </svg>
-              Edit Mode
-            </Button>
-            <Button
-              variant={!isEditMode ? "default" : "outline"}
-              size="sm"
-              onClick={onToggleEditMode}
-              className={!isEditMode ? "" : "bg-gray-100 text-gray-700"}
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-1">
-                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
-                <circle cx="12" cy="12" r="3" />
-              </svg>
-              Preview
+              {isEditMode ? "Editing" : "Edit Cards"}
             </Button>
           </div>
         </div>
@@ -147,21 +135,7 @@ export default function CardPreview({
         />
       </div>
 
-      {/* Print button - outside preview card */}
-      <div className="fixed bottom-4 right-4 print:hidden">
-        <Button 
-          onClick={handlePrint as any}
-          disabled={!hasCards}
-          className="flex items-center"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-1">
-            <polyline points="6 9 6 2 18 2 18 9" />
-            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
-            <rect width="12" height="8" x="6" y="14" />
-          </svg>
-          Print Cards
-        </Button>
-      </div>
+
     </>
   );
 }

@@ -1,5 +1,4 @@
 import TextInputCard from './TextInputCard';
-import FileUploadCard from './FileUploadCard';
 import SettingsPanel from './SettingsPanel';
 import { CardSettings } from '@/types';
 
@@ -24,11 +23,6 @@ export default function InputPanel({
           <h2 className="text-lg font-medium text-gray-800 mb-3">Input Your Content</h2>
           <div className="grid grid-cols-1 gap-4">
             <TextInputCard 
-              onGenerateCards={onGenerateCards} 
-              isLoading={isLoading} 
-            />
-            
-            <FileUploadCard 
               onGenerateCards={onGenerateCards} 
               isLoading={isLoading} 
             />
