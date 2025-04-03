@@ -71,6 +71,10 @@ export function splitContentIntoCards(content: string, maxCards: number = 8): st
   // Prepare the result array
   const result: string[] = [];
   
+  // Calculate an approximate target for characters per card based on layout
+  // This has been increased to accommodate more text per card as requested
+  const CHARS_PER_CARD = 300;
+  
   if (allSentences.length <= maxCards) {
     // If we have fewer sentences than cards, distribute one per card
     result.push(...allSentences);
@@ -80,33 +84,48 @@ export function splitContentIntoCards(content: string, maxCards: number = 8): st
       result.push('');
     }
   } else {
-    // We have more sentences than cards, distribute evenly
-    const sentencesPerCard = Math.ceil(allSentences.length / maxCards);
+    // Create cards based on character count target rather than fixed sentences per card
+    let currentCard = '';
+    let currentCardCharCount = 0;
+    let sentenceIndex = 0;
     
-    for (let i = 0; i < maxCards; i++) {
-      const startIdx = i * sentencesPerCard;
-      const endIdx = Math.min(startIdx + sentencesPerCard, allSentences.length);
+    // Function to add a sentence to the current card or create a new card
+    const addSentenceToCard = (sentenceIdx: number) => {
+      const sentence = allSentences[sentenceIdx];
+      const spacingNeeded = paragraphBreaks.includes(sentenceIdx) ? '\n\n' : 
+                            (currentCard ? ' ' : '');
       
-      if (startIdx < allSentences.length) {
-        let cardContent = '';
-        
-        // Combine sentences for this card
-        for (let j = startIdx; j < endIdx; j++) {
-          // Check if we need to add a paragraph break
-          if (paragraphBreaks.includes(j) && cardContent) {
-            cardContent += '\n\n';
-          } else if (j > startIdx && cardContent) {
-            // Add space between sentences in the same paragraph
-            cardContent += ' ';
-          }
-          
-          cardContent += allSentences[j];
-        }
-        
-        result.push(cardContent);
+      const sentenceWithSpacing = spacingNeeded + sentence;
+      const newCharCount = currentCardCharCount + sentenceWithSpacing.length;
+      
+      // If adding this sentence would exceed target char count and we already have content,
+      // push current card and start a new one (unless it's the first sentence)
+      if (newCharCount > CHARS_PER_CARD && currentCardCharCount > 0) {
+        result.push(currentCard);
+        currentCard = sentence;
+        currentCardCharCount = sentence.length;
       } else {
-        result.push('');
+        // Add to current card
+        currentCard += sentenceWithSpacing;
+        currentCardCharCount = newCharCount;
       }
+    };
+    
+    // Process all sentences
+    while (sentenceIndex < allSentences.length) {
+      addSentenceToCard(sentenceIndex);
+      sentenceIndex++;
+    }
+    
+    // Add the last card if it has content
+    if (currentCard) {
+      result.push(currentCard);
+    }
+    
+    // Fill remaining cards with empty content to match maxCards
+    // This is primarily for the UI to display the right number of cards initially
+    while (result.length < maxCards) {
+      result.push('');
     }
   }
 

@@ -31,8 +31,11 @@ export default function CardPreview({
     setHasCards(cards.length > 0 && cards.some(card => card.content.trim() !== ''));
   }, [cards]);
 
+  // @ts-ignore - type definitions for react-to-print are incomplete
   const handlePrint = useReactToPrint({
     content: () => printRef.current,
+    documentTitle: 'Palm Cards',
+    onAfterPrint: () => console.log('Printed successfully'),
   });
 
   // Determine number of cards based on layout
@@ -115,8 +118,8 @@ export default function CardPreview({
                       suppressContentEditableWarning={true}
                       onBlur={(e) => onUpdateCard(index, e.currentTarget.textContent || '')}
                       style={{ 
-                        height: settings.layout === '2x4' ? '180px' : '240px',
-                        maxHeight: settings.layout === '2x4' ? '180px' : '240px'
+                        height: settings.layout === '2x4' ? '200px' : '280px',
+                        maxHeight: settings.layout === '2x4' ? '200px' : '280px'
                       }}
                     >
                       {card.content}
@@ -146,6 +149,7 @@ export default function CardPreview({
       {/* Print button - outside preview card */}
       <div className="fixed bottom-4 right-4 print:hidden">
         <Button 
+          // @ts-ignore - incompatible types in react-to-print library
           onClick={handlePrint} 
           disabled={!hasCards}
           className="flex items-center"

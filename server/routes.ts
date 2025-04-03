@@ -159,7 +159,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Calculate the approximate characters per card based on layout
       // This is an estimate of how much text fits comfortably on a card without scrolling
-      const CHARS_PER_CARD = layout === '2x4' ? 180 : 240;
+      // Increased to allow more text per card as requested by user
+      const CHARS_PER_CARD = layout === '2x4' ? 300 : 400;
       
       // Initialize result array
       const result: string[] = [];

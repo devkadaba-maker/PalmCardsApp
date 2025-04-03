@@ -12,7 +12,7 @@ interface PrintableCardsProps {
 }
 
 const cardStyles = {
-  height: '350px',
+  height: '400px', // Increased to accommodate more text
   overflow: 'hidden',
   position: 'relative' as const
 };
