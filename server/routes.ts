@@ -161,17 +161,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const CARDS_PER_PAGE = layout === '2x4' ? 8 : 6;
       
       // Calculate the approximate characters per card based on layout and font size
-      // Base character limits for medium font (text-sm)
-      let baseCharsPerCard = layout === '2x4' ? 220 : 320;
+      // Base character limits for medium font (text-sm) - increased for portrait mode
+      let baseCharsPerCard = layout === '2x4' ? 320 : 420;
       
       // Adjust character limit based on font size
       let fontSizeMultiplier = 1.0;
       if (fontSize === 'text-base') {
-        // Large font (text-base) - reduce character limit by 30%
-        fontSizeMultiplier = 0.7;
+        // Large font (text-base) - reduce character limit by 25%
+        fontSizeMultiplier = 0.75;
       } else if (fontSize === 'text-xs') {
-        // Small font (text-xs) - increase character limit by 20%
-        fontSizeMultiplier = 1.2;
+        // Small font (text-xs) - increase character limit by 25%
+        fontSizeMultiplier = 1.25;
       }
       
       const CHARS_PER_CARD = Math.floor(baseCharsPerCard * fontSizeMultiplier);

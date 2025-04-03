@@ -31,7 +31,7 @@ const styles = StyleSheet.create({
   },
   card: {
     border: '1pt solid #ccc',
-    padding: 8,
+    padding: 6,
     height: '100%',
     display: 'flex',
     flexDirection: 'column',
@@ -39,17 +39,17 @@ const styles = StyleSheet.create({
   },
   content: {
     fontSize: 10,
-    lineHeight: 1.3,
+    lineHeight: 1.4,
     flex: 1,
   },
   contentSm: {
     fontSize: 9,
-    lineHeight: 1.3,
+    lineHeight: 1.4,
     flex: 1,
   },
   contentLg: {
     fontSize: 11,
-    lineHeight: 1.3,
+    lineHeight: 1.4,
     flex: 1,
   },
   number: {

@@ -94,7 +94,7 @@ export default function CardPreview({
                 {cardsToRender.map((card, index) => (
                   <div
                     key={index}
-                    className="border border-gray-300 p-[0.4cm] pb-[0.6cm] relative flex flex-col"
+                    className="border border-gray-300 p-[0.3cm] pb-[0.5cm] relative flex flex-col"
                   >
                     <div
                       className={cn(
@@ -108,7 +108,8 @@ export default function CardPreview({
                       style={{ 
                         height: settings.layout === '2x4' ? '190px' : '310px',
                         maxHeight: settings.layout === '2x4' ? '190px' : '310px',
-                        overflowY: 'hidden' // Changed from 'auto' to prevent scrolling
+                        overflowY: 'hidden', // Changed from 'auto' to prevent scrolling
+                        lineHeight: '1.4'    // Added to match PDF line height for consistency
                       }}
                     >
                       {card.content}
