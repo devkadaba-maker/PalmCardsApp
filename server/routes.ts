@@ -148,55 +148,111 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Invalid content" });
       }
       
-      // Split the content into meaningful chunks for cards
       const content = validation.data.content;
       
-      // First try to split by paragraphs (double newlines)
-      let lines = content.split(/\n\s*\n/).filter(line => line.trim());
+      // Estimated characters per card (about 6 lines of text per card)
+      const CHARS_PER_CARD = 500;
       
-      // If we have too few paragraphs, split by single newlines
-      if (lines.length <= 1) {
-        lines = content.split(/\n/).filter(line => line.trim());
-      }
+      // Break content into logical chunks (paragraphs)
+      const paragraphs = content.split(/\n\s*\n/).filter(p => p.trim());
       
-      // If we still have very few items, try to split by sentences
-      if (lines.length <= 1) {
-        const sentenceRegex = /[.!?]+(?:\s+|$)/;
-        lines = content.split(sentenceRegex).filter(line => line.trim());
-      }
+      // Initialize result
+      const result: string[] = [];
       
-      // If everything else fails and we have a very long single chunk,
-      // split by character count to ensure it fits on cards
-      if (lines.length <= 1 && lines[0] && lines[0].length > 200) {
-        const chunks = [];
-        let currentLine = lines[0];
+      // If we have very few paragraphs, or if they're small, keep them as is
+      if (paragraphs.length <= 3 || paragraphs.every(p => p.length < CHARS_PER_CARD)) {
+        result.push(...paragraphs);
+      } else {
+        // For longer content, combine paragraphs to create cards with more content
+        let currentCardContent = '';
         
-        while (currentLine.length > 0) {
-          // Find a reasonable breaking point (ideally at a space)
-          let breakPoint = 200;
-          if (currentLine.length > 200) {
-            // Try to find the last space before 200 characters
-            const lastSpace = currentLine.substring(0, 200).lastIndexOf(' ');
-            if (lastSpace > 150) { // Only use space if it's reasonably far in
-              breakPoint = lastSpace;
-            }
+        for (const paragraph of paragraphs) {
+          // If adding this paragraph would make the card too long, push current content
+          // and start a new card
+          if (currentCardContent && (currentCardContent.length + paragraph.length > CHARS_PER_CARD)) {
+            result.push(currentCardContent);
+            currentCardContent = paragraph;
           } else {
-            breakPoint = currentLine.length;
+            // Add paragraph to current card content with appropriate spacing
+            if (currentCardContent) {
+              currentCardContent += '\n\n' + paragraph;
+            } else {
+              currentCardContent = paragraph;
+            }
           }
-          
-          chunks.push(currentLine.substring(0, breakPoint).trim());
-          currentLine = currentLine.substring(breakPoint).trim();
         }
         
-        lines = chunks;
+        // Don't forget to add the last card if it has content
+        if (currentCardContent) {
+          result.push(currentCardContent);
+        }
       }
       
-      // Make sure we return an array even if there was no content
-      if (lines.length === 0) {
-        lines = [""];
+      // If we didn't get any chunks (empty content or strange format),
+      // try splitting by new lines instead
+      if (result.length === 0 && content.trim()) {
+        const lines = content.split(/\n/).filter(line => line.trim());
+        let currentCardContent = '';
+        
+        for (const line of lines) {
+          if (currentCardContent && (currentCardContent.length + line.length > CHARS_PER_CARD)) {
+            result.push(currentCardContent);
+            currentCardContent = line;
+          } else {
+            if (currentCardContent) {
+              currentCardContent += '\n' + line;
+            } else {
+              currentCardContent = line;
+            }
+          }
+        }
+        
+        if (currentCardContent) {
+          result.push(currentCardContent);
+        }
       }
       
-      return res.json({ lines });
+      // If all else fails and we have a single giant block of text,
+      // split it by character count but try to break at sentence endings
+      if (result.length === 0 && content.trim()) {
+        let remainingText = content.trim();
+        
+        while (remainingText.length > 0) {
+          let breakPoint = Math.min(remainingText.length, CHARS_PER_CARD);
+          
+          // Try to find a sentence end within the last ~20% of the character limit
+          if (breakPoint < remainingText.length) {
+            const lookbackZone = remainingText.substring(
+              Math.max(0, breakPoint - 100), 
+              breakPoint
+            );
+            
+            const lastPeriod = lookbackZone.lastIndexOf('.');
+            const lastQuestion = lookbackZone.lastIndexOf('?');
+            const lastExclamation = lookbackZone.lastIndexOf('!');
+            
+            const sentenceEnd = Math.max(
+              lastPeriod, 
+              lastQuestion, 
+              lastExclamation
+            );
+            
+            if (sentenceEnd !== -1) {
+              breakPoint = breakPoint - (lookbackZone.length - sentenceEnd - 1);
+            }
+          }
+          
+          result.push(remainingText.substring(0, breakPoint).trim());
+          remainingText = remainingText.substring(breakPoint).trim();
+        }
+      }
+      
+      // Make sure we return at least one item even if content was empty
+      if (result.length === 0) {
+        result.push("");
+      }
+      
+      return res.json({ lines: result });
     } catch (error) {
       return res.status(500).json({ message: "Failed to parse document" });
     }

@@ -104,7 +104,7 @@ const PrintableCards = forwardRef<HTMLDivElement, PrintableCardsProps>(
             <div className="print-grid">
               {pageCards.map((card, cardIndex) => (
                 <div key={cardIndex} className="print-card">
-                  <div className={`print-card-content flex-grow ${settings.fontSize}`}>
+                  <div className={`print-card-content flex-grow ${settings.fontSize}`} style={{ whiteSpace: 'pre-line' }}>
                     {card.content}
                   </div>
                   {settings.showNumbers && (
@@ -124,7 +124,7 @@ const PrintableCards = forwardRef<HTMLDivElement, PrintableCardsProps>(
             <div className="print-grid">
               {Array.from({ length: settings.layout === '2x4' ? 8 : 6 }).map((_, index) => (
                 <div key={index} className="print-card">
-                  <div className={`print-card-content flex-grow ${settings.fontSize}`}>
+                  <div className={`print-card-content flex-grow ${settings.fontSize}`} style={{ whiteSpace: 'pre-line' }}>
                     {/* Empty card */}
                   </div>
                   {settings.showNumbers && (
