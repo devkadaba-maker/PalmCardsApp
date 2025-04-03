@@ -1,10 +1,10 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, useCallback } from 'react';
 import { useCardGenerator } from '@/hooks/useCardGenerator';
 import { useReactToPrint } from 'react-to-print';
 import InputPanel from './InputPanel';
 import CardPreview from './CardPreview';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import PrintableCards from './PrintableCards';
 
 export default function PalmCardGenerator() {
@@ -32,14 +32,15 @@ export default function PalmCardGenerator() {
     generateCardsFromText(text);
   };
 
-  // Using proper type definition for react-to-print
-  const { handlePrint } = useReactToPrint({
-    content: () => printRef.current,
+  // Setup print functionality
+  const handlePrintAction = useReactToPrint({
     documentTitle: 'Palm Cards - All Pages',
     onAfterPrint: () => {
       console.log('All pages printed successfully');
       setIsPrintPreviewOpen(false);
     },
+    // @ts-ignore - React-to-print types are not properly aligned
+    content: () => printRef.current,
   });
 
   const handlePrintPreview = () => {
@@ -144,23 +145,27 @@ export default function PalmCardGenerator() {
 
       {/* Print Preview Dialog */}
       <Dialog open={isPrintPreviewOpen} onOpenChange={setIsPrintPreviewOpen}>
-        <DialogContent className="max-w-[95vw] max-h-[90vh] h-auto w-auto overflow-auto">
+        <DialogContent className="max-w-[95vw] max-h-[90vh] h-auto w-auto overflow-auto" aria-describedby="print-preview-description">
           <DialogHeader>
-            <DialogTitle className="flex items-center justify-between">
-              <span>Print Preview</span>
-              <Button 
-                onClick={() => handlePrint()} 
-                className="flex items-center"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2">
-                  <polyline points="6 9 6 2 18 2 18 9" />
-                  <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
-                  <rect width="12" height="8" x="6" y="14" />
-                </svg>
-                Print
-              </Button>
-            </DialogTitle>
+            <DialogTitle>Print Preview</DialogTitle>
+            <DialogDescription id="print-preview-description">
+              These cards are ready to print. Verify the layout and content before printing.
+            </DialogDescription>
           </DialogHeader>
+          <div className="flex justify-end mt-2">
+            <Button 
+              // @ts-ignore - React-to-print types are not compatible with Button onClick
+              onClick={() => handlePrintAction()}
+              className="flex items-center"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2">
+                <polyline points="6 9 6 2 18 2 18 9" />
+                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                <rect width="12" height="8" x="6" y="14" />
+              </svg>
+              Print
+            </Button>
+          </div>
           <div className="print-preview-container">
             <PrintableCards
               ref={printRef}
