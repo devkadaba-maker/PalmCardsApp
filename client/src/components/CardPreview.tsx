@@ -106,11 +106,11 @@ export default function CardPreview({
                 {cardsToRender.map((card, index) => (
                   <div
                     key={index}
-                    className="border border-gray-300 p-[0.5cm] relative flex flex-col"
+                    className="border border-gray-300 p-[0.4cm] pb-[0.6cm] relative flex flex-col"
                   >
                     <div
                       className={cn(
-                        "card-content flex-grow min-h-[200px] overflow-hidden whitespace-pre-line",
+                        "card-content flex-grow min-h-[200px] whitespace-pre-line",
                         settings.fontSize,
                         isEditMode && "hover:bg-blue-50"
                       )}
@@ -118,8 +118,9 @@ export default function CardPreview({
                       suppressContentEditableWarning={true}
                       onBlur={(e) => onUpdateCard(index, e.currentTarget.textContent || '')}
                       style={{ 
-                        height: settings.layout === '2x4' ? '200px' : '320px',
-                        maxHeight: settings.layout === '2x4' ? '200px' : '320px'
+                        height: settings.layout === '2x4' ? '190px' : '310px',
+                        maxHeight: settings.layout === '2x4' ? '190px' : '310px',
+                        overflowY: 'auto'
                       }}
                     >
                       {card.content}

@@ -81,6 +81,15 @@ const PrintableCards = forwardRef<HTMLDivElement, PrintableCardsProps>(
               position: relative;
               display: flex;
               flex-direction: column;
+              overflow: hidden;
+            }
+            
+            .print-card-content {
+              overflow-wrap: break-word;
+              word-wrap: break-word;
+              word-break: break-word;
+              hyphens: auto;
+              max-height: ${settings.layout === '2x4' ? '4.5cm' : '7.5cm'};
             }
             
             .print-card-number {
