@@ -141,7 +141,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // In a real implementation, this would handle different document types
       const contentSchema = z.object({
         content: z.string(),
-        layout: z.enum(['2x4', '2x3']).optional()
+        layout: z.enum(['2x4', '2x3']).optional(),
+        fontSize: z.enum(['text-xs', 'text-sm', 'text-base']).optional()
       });
       
       const validation = contentSchema.safeParse(req.body);
@@ -150,17 +151,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       console.log("Received text content for parsing:", req.body.content.substring(0, 50) + "...");
+      console.log(`Using layout: ${req.body.layout || '2x4'}, font size: ${req.body.fontSize || 'text-sm'}`);
       
       const content = validation.data.content.trim();
       
       // Determine card count based on layout
       const layout = validation.data.layout || '2x4';
+      const fontSize = validation.data.fontSize || 'text-sm';
       const CARDS_PER_PAGE = layout === '2x4' ? 8 : 6;
       
-      // Calculate the approximate characters per card based on layout
-      // This is an estimate of how much text fits comfortably on a card without scrolling
-      // Increased to allow more text per card as requested by user
-      const CHARS_PER_CARD = layout === '2x4' ? 300 : 400;
+      // Calculate the approximate characters per card based on layout and font size
+      // Base character limits for medium font (text-sm)
+      let baseCharsPerCard = layout === '2x4' ? 220 : 320;
+      
+      // Adjust character limit based on font size
+      let fontSizeMultiplier = 1.0;
+      if (fontSize === 'text-base') {
+        // Large font (text-base) - reduce character limit by 30%
+        fontSizeMultiplier = 0.7;
+      } else if (fontSize === 'text-xs') {
+        // Small font (text-xs) - increase character limit by 20%
+        fontSizeMultiplier = 1.2;
+      }
+      
+      const CHARS_PER_CARD = Math.floor(baseCharsPerCard * fontSizeMultiplier);
+      
+      console.log(`Characters per card: ${CHARS_PER_CARD} (base: ${baseCharsPerCard}, multiplier: ${fontSizeMultiplier})`);
       
       // Initialize result array
       const result: string[] = [];

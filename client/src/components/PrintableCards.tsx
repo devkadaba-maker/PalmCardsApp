@@ -77,7 +77,8 @@ const PrintableCards = forwardRef<HTMLDivElement, PrintableCardsProps>(
             
             .print-card {
               border: 1px solid #d1d5db;
-              padding: 0.5cm;
+              padding: 0.4cm;
+              padding-bottom: 0.6cm;
               position: relative;
               display: flex;
               flex-direction: column;
@@ -89,7 +90,8 @@ const PrintableCards = forwardRef<HTMLDivElement, PrintableCardsProps>(
               word-wrap: break-word;
               word-break: break-word;
               hyphens: auto;
-              max-height: ${settings.layout === '2x4' ? '4.5cm' : '7.5cm'};
+              max-height: ${settings.layout === '2x4' ? '4.3cm' : '7.3cm'};
+              overflow: hidden;
             }
             
             .print-card-number {
@@ -100,9 +102,9 @@ const PrintableCards = forwardRef<HTMLDivElement, PrintableCardsProps>(
               color: #6B7280;
             }
             
-            .text-xs { font-size: 0.75rem; line-height: 1rem; }
-            .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
-            .text-base { font-size: 1rem; line-height: 1.5rem; }
+            .text-xs { font-size: 0.75rem; line-height: 1.1rem; }
+            .text-sm { font-size: 0.875rem; line-height: 1.3rem; }
+            .text-base { font-size: 1rem; line-height: 1.6rem; }
           `}
         </style>
         

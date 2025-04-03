@@ -120,7 +120,7 @@ export default function CardPreview({
                       style={{ 
                         height: settings.layout === '2x4' ? '190px' : '310px',
                         maxHeight: settings.layout === '2x4' ? '190px' : '310px',
-                        overflowY: 'auto'
+                        overflowY: 'hidden' // Changed from 'auto' to prevent scrolling
                       }}
                     >
                       {card.content}

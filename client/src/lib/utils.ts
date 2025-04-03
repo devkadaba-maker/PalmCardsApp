@@ -71,9 +71,15 @@ export function splitContentIntoCards(content: string, maxCards: number = 8): st
   // Prepare the result array
   const result: string[] = [];
   
-  // Calculate an approximate target for characters per card based on layout
-  // Using slightly more conservative limits to ensure text fits properly
-  const CHARS_PER_CARD = maxCards === 8 ? 270 : 380; // 270 for 2x4 layout, 380 for 2x3 layout
+  // Calculate an approximate target for characters per card based on layout and font size
+  // Using more conservative limits to ensure text fits without scrolling
+  let CHARS_PER_CARD: number;
+  
+  if (maxCards === 8) { // 2x4 layout
+    CHARS_PER_CARD = 220; // Even more conservative for 2x4 layout
+  } else { // 2x3 layout
+    CHARS_PER_CARD = 320; // More conservative for 2x3 layout
+  }
   
   if (allSentences.length <= maxCards) {
     // If we have fewer sentences than cards, distribute one per card

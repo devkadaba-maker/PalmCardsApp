@@ -20,7 +20,8 @@ export const useCardGenerator = () => {
     try {
       const response = await apiRequest('POST', '/api/parse-document', { 
         content: text,
-        layout: cardSettings.layout
+        layout: cardSettings.layout,
+        fontSize: cardSettings.fontSize
       });
       const data = await response.json();
       
@@ -79,7 +80,7 @@ export const useCardGenerator = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [cardSettings.layout]);
+  }, [cardSettings.layout, cardSettings.fontSize]);
 
   const updateCardContent = useCallback((index: number, content: string) => {
     setCards(prevCards => {
@@ -103,13 +104,18 @@ export const useCardGenerator = () => {
 
   const updateSettings = useCallback((settings: Partial<CardSettings>) => {
     const oldLayout = cardSettings.layout;
+    const oldFontSize = cardSettings.fontSize;
     const newLayout = settings.layout || oldLayout;
+    const newFontSize = settings.fontSize || oldFontSize;
+    
     const layoutChanged = oldLayout !== newLayout;
+    const fontSizeChanged = oldFontSize !== newFontSize;
+    const needsRegeneration = (layoutChanged || fontSizeChanged);
     
     setCardSettings(prev => ({ ...prev, ...settings }));
     
-    // If we have cards and the layout changed, regenerate cards to match new layout
-    if (layoutChanged && cards.length > 0) {
+    // If we have cards and either layout or font size changed, regenerate cards
+    if (needsRegeneration && cards.length > 0) {
       // Extract all card content
       const allContent = cards.map(card => card.content).join('\n\n');
       
@@ -118,7 +124,7 @@ export const useCardGenerator = () => {
         setTimeout(() => generateCardsFromText(allContent), 0);
       }
     }
-  }, [cardSettings.layout, cards, generateCardsFromText]);
+  }, [cardSettings.layout, cardSettings.fontSize, cards, generateCardsFromText]);
 
   const nextPage = useCallback(() => {
     const cardsPerPage = cardSettings.layout === '2x4' ? 8 : 6;
